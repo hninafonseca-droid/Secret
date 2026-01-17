@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Valentine</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❤️</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        
+        body {
+            background-color: #f8a5c2;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        /* Pixel border styling */
+        .pixel-border {
+            border: 4px solid #5a3921;
+            border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0,0 L12,0 L12,12 L0,12 Z' fill='%235a3921'/%3E%3C/svg%3E") 4 stretch;
+            background-color: #ffebf3;
+            box-shadow: 8px 8px 0px rgba(90, 57, 33, 0.3);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .pixel-border::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border: 2px solid #ff9bc0;
+            z-index: -1;
+        }
+        
+        /* Header with heart letter */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        .heart-letter {
+            font-size: 28px;
+            color: #e91e63;
+            background-color: #fff;
+            padding: 20px;
+            border: 4px solid #ff4081;
+            display: inline-block;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            line-height: 1.5;
+            position: relative;
+        }
+        
+        .heart-letter:hover {
+            transform: scale(1.05);
+        }
+        
+        .heart-letter:active {
+            transform: scale(0.95);
+        }
+        
+        .heart-emoji {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            5% { transform: scale(1.1); }
+            10% { transform: scale(1); }
+            15% { transform: scale(1.1); }
+            20% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Main question area */
+        .question-container {
+            text-align: center;
+            padding: 40px 20px;
+            width: 100%;
+            display: none;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.8s;
+        }
+        
+        .main-question {
+            font-size: 32px;
+            color: #c2185b;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0px #ffccdc;
+            line-height: 1.3;
+        }
+        
+        /* Buttons */
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            position: relative;
+            height: 120px;
+        }
+        
+        .valentine-btn {
+            font-size: 24px;
+            padding: 15px 40px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            height: 70px;
+            position: absolute;
+        }
+        
+        .yes-btn {
+            background-color: #4caf50;
+            color: white;
+            border: 4px solid #2e7d32;
+            box-shadow: 4px 4px 0px #1b5e20;
+            left: calc(50% - 180px);
+        }
+        
+        .yes-btn:hover {
+            background-color: #66bb6a;
+            transform: translateY(-2px);
+        }
+        
+        .yes-btn:active {
+            transform: translateY(2px);
+            box-shadow: 2px 2px 0px #1b5e20;
+        }
+        
+        .no-btn {
+            background-color: #f44336;
+            color: white;
+            border: 4px solid #c62828;
+            box-shadow: 4px 4px 0px #b71c1c;
+            left: calc(50% + 50px);
+            position: absolute;
+            transition: left 0.1s, top 0.1s;
+        }
+        
+        /* Celebration screen */
+        .celebration {
+            display: none;
+            text-align: center;
+            padding: 50px 20px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .celebration.active {
+            display: block;
+            animation: fadeIn 1s;
+        }
+        
+        .celebration-text {
+            font-size: 36px;
+            color: #e91e63;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 0px #ffccdc;
+            line-height: 1.4;
+        }
+        
+        /* Characters section */
+        .characters-container {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+            margin-top: 40px;
+            padding: 20px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        
+        .character {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .character:hover {
+            transform: translateY(-5px);
+        }
+        
+        .character:active {
+            transform: translateY(0);
+        }
+        
+        .speech-bubble {
+            position: absolute;
+            background-color: white;
+            border: 3px solid #5a3921;
+            border-radius: 0;
+            padding: 15px;
+            width: 250px;
+            text-align: center;
+            display: none;
+            z-index: 10;
+            font-size: 16px;
+            line-height: 1.4;
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.2);
+        }
+        
+        .woman .speech-bubble {
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .man .speech-bubble {
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -10px;
+            border-width: 10px;
+            border-style: solid;
+            border-color: #5a3921 transparent transparent transparent;
+        }
+        
+        .speech-bubble.visible {
+            display: block;
+            animation: popUp 0.3s;
+        }
+        
+        .heart-in-bubble {
+            color: #e91e63;
+            font-size: 24px;
+            display: block;
+            margin-top: 5px;
+            animation: float 2s infinite;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #c2185b;
+            font-size: 14px;
+            padding: 10px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes popUp {
+            0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
+            70% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1); opacity: 1; }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .main-question {
+                font-size: 26px;
+            }
+            
+            .buttons-container {
+                height: 150px;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .valentine-btn {
+                position: relative;
+                left: auto !important;
+                top: auto !important;
+                margin-bottom: 15px;
+            }
+            
+            .characters-container {
+                gap: 40px;
+            }
+            
+            .speech-bubble {
+                width: 200px;
+                font-size: 14px;
+            }
+            
+            .celebration-text {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .heart-letter {
+                font-size: 22px;
+                padding: 15px;
+            }
+            
+            .main-question {
+                font-size: 22px;
+            }
+            
+            .valentine-btn {
+                font-size: 20px;
+                padding: 12px 30px;
+            }
+            
+            .characters-container {
+                gap: 20px;
+            }
+            
+            .character canvas {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with heart letter -->
+        <div class="header pixel-border">
+            <div class="heart-letter" id="heartLetter">
+                <span class="heart-emoji">❤️</span>
+                Click here to open your Valentine's letter!
+            </div>
+        </div>
+        
+        <!-- Main question (hidden initially) -->
+        <div class="question-container pixel-border" id="questionContainer">
+            <h1 class="main-question">Cedric, do you want to be my Valentine?</h1>
+            
+            <div class="buttons-container">
+                <button class="valentine-btn yes-btn" id="yesBtn">YES!</button>
+                <button class="valentine-btn no-btn" id="noBtn">No</button>
+            </div>
+        </div>
+        
+        <!-- Celebration screen (hidden initially) -->
+        <div class="celebration pixel-border" id="celebration">
+            <h1 class="celebration-text">I knew you wouldn't resist my charms ;) can't wait!</h1>
+            <div id="confettiContainer"></div>
+        </div>
+        
+        <!-- Characters section -->
+        <div class="characters-container">
+            <!-- Woman character -->
+            <div class="character woman" id="womanCharacter">
+                <canvas id="womanCanvas" width="150" height="150"></canvas>
+                <div class="speech-bubble" id="womanSpeech">
+                    Reasons to be my Valentine:<br><br>
+                    1. I'll always make you laugh<br>
+                    2. We'll have endless adventures<br>
+                    3. I'll share my snacks with you<br>
+                    4. I'm your biggest fan<br>
+                    5. We'll make great memories!
+                </div>
+                <p style="margin-top: 10px; color: #c2185b; font-weight: bold;">Click me!</p>
+            </div>
+            
+            <!-- Man character -->
+            <div class="character man" id="manCharacter">
+                <canvas id="manCanvas" width="150" height="150"></canvas>
+                <div class="speech-bubble" id="manSpeech">
+                    <span class="heart-in-bubble">❤️</span>
+                </div>
+                <p style="margin-top: 10px; color: #c2185b; font-weight: bold;">Click me!</p>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Made with ❤️ for Cedric | Pixel Valentine 2023</p>
+        </div>
+    </div>
+
+    <!-- Audio elements for sounds -->
+    <audio id="clickSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="celebrateSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="noSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-retro-game-emergency-alarm-1000.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="characterSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // DOM elements
+        const heartLetter = document.getElementById('heartLetter');
+        const questionContainer = document.getElementById('questionContainer');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const celebration = document.getElementById('celebration');
+        const confettiContainer = document.getElementById('confettiContainer');
+        const womanCharacter = document.getElementById('womanCharacter');
+        const manCharacter = document.getElementById('manCharacter');
+        const womanSpeech = document.getElementById('womanSpeech');
+        const manSpeech = document.getElementById('manSpeech');
+        
+        // Audio elements
+        const clickSound = document.getElementById('clickSound');
+        const celebrateSound = document.getElementById('celebrateSound');
+        const noSound = document.getElementById('noSound');
+        const characterSound = document.getElementById('characterSound');
+        
+        // Pixel art characters
+        const womanCanvas = document.getElementById('womanCanvas');
+        const womanCtx = womanCanvas.getContext('2d');
+        const manCanvas = document.getElementById('manCanvas');
+        const manCtx = manCanvas.getContext('2d');
+        
+        // Draw pixel art woman character
+        function drawWomanCharacter() {
+            womanCtx.fillStyle = '#FFE0CC'; // Skin color
+            womanCtx.fillRect(30, 30, 90, 90); // Face
+            
+            // Hair (dark brown)
+            womanCtx.fillStyle = '#5D4037';
+            womanCtx.fillRect(20, 20, 110, 20); // Top hair
+            womanCtx.fillRect(20, 40, 20, 90); // Left hair
+            womanCtx.fillRect(110, 40, 20, 90); // Right hair
+            
+            // Eyes (dark brown)
+            womanCtx.fillStyle = '#3E2723';
+            womanCtx.fillRect(50, 60, 15, 15); // Left eye
+            womanCtx.fillRect(85, 60, 15, 15); // Right eye
+            
+            // Cheeks (pink)
+            womanCtx.fillStyle = '#FF8A80';
+            womanCtx.fillRect(40, 80, 15, 15); // Left cheek
+            womanCtx.fillRect(95, 80, 15, 15); // Right cheek
+            
+            // Mouth
+            womanCtx.fillStyle = '#D81B60';
+            womanCtx.fillRect(65, 100, 20, 5);
+            
+            // Dress (pink)
+            womanCtx.fillStyle = '#F48FB1';
+            womanCtx.fillRect(30, 120, 90, 30);
+            
+            // Dress details
+            womanCtx.fillStyle = '#EC407A';
+            womanCtx.fillRect(30, 120, 90, 10);
+        }
+        
+        // Draw pixel art man character
+        function drawManCharacter() {
+            manCtx.fillStyle = '#FFE0CC'; // Skin color
+            manCtx.fillRect(30, 30, 90, 90); // Face
+            
+            // Hair (blonde)
+            manCtx.fillStyle = '#FBC02D';
+            manCtx.fillRect(20, 20, 110, 20); // Top hair
+            manCtx.fillRect(20, 40, 20, 40); // Left hair
+            manCtx.fillRect(110, 40, 20, 40); // Right hair
+            
+            // Mustache (dark blonde)
+            manCtx.fillStyle = '#F9A825';
+            manCtx.fillRect(50, 100, 50, 10);
+            manCtx.fillRect(50, 110, 15, 5); // Left curl
+            manCtx.fillRect(85, 110, 15, 5); // Right curl
+            
+            // Eyes (blue)
+            manCtx.fillStyle = '#0D47A1';
+            manCtx.fillRect(50, 60, 15, 15); // Left eye
+            manCtx.fillRect(85, 60, 15, 15); // Right eye
+            
+            // Mouth
+            manCtx.fillStyle = '#D81B60';
+            manCtx.fillRect(70, 115, 10, 5);
+            
+            // Shirt (blue like Belgian flag)
+            manCtx.fillStyle = '#1E88E5';
+            manCtx.fillRect(30, 120, 90, 30);
+            
+            // Shirt details (yellow like Belgian flag)
+            manCtx.fillStyle = '#FFD600';
+            manCtx.fillRect(30, 120, 10, 30);
+            manCtx.fillRect(50, 120, 10, 30);
+        }
+        
+        // Initialize characters
+        drawWomanCharacter();
+        drawManCharacter();
+        
+        // Click on heart letter to reveal question
+        heartLetter.addEventListener('click', function() {
+            playSound(clickSound);
+            heartLetter.style.display = 'none';
+            questionContainer.classList.add('active');
+            
+            // Set initial position for no button
+            noBtn.style.left = 'calc(50% + 50px)';
+            noBtn.style.top = '0px';
+        });
+        
+        // Yes button click - show celebration
+        yesBtn.addEventListener('click', function() {
+            playSound(celebrateSound);
+            questionContainer.classList.remove('active');
+            celebration.classList.add('active');
+            createConfetti();
+            
+            // Show speech bubbles from characters
+            setTimeout(() => {
+                womanSpeech.classList.add('visible');
+                setTimeout(() => {
+                    manSpeech.classList.add('visible');
+                }, 500);
+            }, 1000);
+        });
+        
+        // No button click - move away
+        noBtn.addEventListener('mouseover', function() {
+            moveNoButton();
+        });
+        
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            moveNoButton();
+        });
+        
+        noBtn.addEventListener('click', function() {
+            playSound(noSound);
+            moveNoButton();
+        });
+        
+        function moveNoButton() {
+            // Play sound
+            playSound(noSound);
+            
+            // Calculate random position within container
+            const container = document.querySelector('.buttons-container');
+            const containerWidth = container.offsetWidth;
+            const containerHeight = container.offsetHeight;
+            
+            const buttonWidth = noBtn.offsetWidth;
+            const buttonHeight = noBtn.offsetHeight;
+            
+            // Calculate max positions to keep button within container
+            const maxX = containerWidth - buttonWidth - 10;
+            const maxY = containerHeight - buttonHeight - 10;
+            
+            // Generate random position
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            // Apply new position
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            
+            // Add a little shake animation
+            noBtn.style.transform = 'translate(2px, 2px)';
+            setTimeout(() => {
+                noBtn.style.transform = 'translate(-2px, -2px)';
+            }, 50);
+            setTimeout(() => {
+                noBtn.style.transform = 'translate(0px, 0px)';
+            }, 100);
+        }
+        
+        // Character click events
+        womanCharacter.addEventListener('click', function() {
+            playSound(characterSound);
+            womanSpeech.classList.toggle('visible');
+            manSpeech.classList.remove('visible');
+        });
+        
+        manCharacter.addEventListener('click', function() {
+            playSound(characterSound);
+            manSpeech.classList.toggle('visible');
+            womanSpeech.classList.remove('visible');
+        });
+        
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#E91E63', '#9C27B0', '#2196F3', '#4CAF50', '#FFEB3B', '#FF9800'];
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Random properties
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = Math.random() * 10 + 5;
+                const startX = Math.random() * 100;
+                const endX = startX + Math.random() * 100 - 50;
+                const rotation = Math.random() * 360;
+                
+                // Apply styles
+                confetti.style.backgroundColor = color;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                confetti.style.left = `${startX}%`;
+                confetti.style.top = `-20px`;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                
+                // Animation
+                const animationDuration = Math.random() * 3 + 2;
+                confetti.style.animation = `
+                    fall ${animationDuration}s linear forwards,
+                    spin ${Math.random() * 2 + 1}s linear infinite
+                `;
+                
+                // Add keyframes for this confetti
+                const styleSheet = document.createElement('style');
+                styleSheet.textContent = `
+                    @keyframes fall {
+                        0% {
+                            transform: translate(0, 0) rotate(0deg);
+                            opacity: 1;
+                        }
+                        100% {
+                            transform: translate(${endX - startX}vw, 100vh) rotate(${rotation}deg);
+                            opacity: 0;
+                        }
+                    }
+                    @keyframes spin {
+                        0% { transform: translateX(${endX - startX}vw) rotate(0deg); }
+                        100% { transform: translateX(${endX - startX}vw) rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(styleSheet);
+                
+                // Add to container
+                confettiContainer.appendChild(confetti);
+                
+                // Remove after animation completes
+                setTimeout(() => {
+                    confetti.remove();
+                    styleSheet.remove();
+                }, animationDuration * 1000);
+            }
+        }
+        
+        // Helper function to play sounds
+        function playSound(audioElement) {
+            // Reset audio to start
+            audioElement.currentTime = 0;
+            
+            // Play the sound
+            audioElement.play().catch(e => {
+                // Autoplay might be blocked, we'll just ignore the error
+                console.log("Audio play failed:", e);
+            });
+        }
+        
+        // Make sure website works on mobile
+        document.addEventListener('touchstart', function() {}, {passive: true});
+        
+        // Initialize with heart letter visible
+        window.addEventListener('DOMContentLoaded', function() {
+            heartLetter.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
